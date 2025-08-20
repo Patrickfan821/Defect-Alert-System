@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-cn">
+<head>
+  <meta charset="utf-8">
+  <title>Dashboard – {{ model }}</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body class="bg-light">
+<div class="container py-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h3>📋 预警表单 – {{ model }}</h3>
+    返回
+  </div>
+
+  <div class="card p-3 shadow-sm mb-3">
+    <div><strong>产品信息</strong></div>
+    <div>Model: {{ model }} / 上次生产日期：{{ last_prod_date }}</div>
+  </div>
+
+  <div class="row g-3">
+    <div class="col-lg-8">
+      <div class="card p-3 shadow-sm h-100">
+        <div class="mb-2"><strong>历史坏相（过去12次生产）</strong></div>
+        <img src="{{ pareto_b64 }}" class="img-fluid" alt="pareto">
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="card p-3 shadow-sm h-100">
+        <div class="mb-2"><strong>Yield</strong></div>
+        <div>{{ yield_msg }}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card p-3 shadow-sm mt-3">
+    <div class="mb-2"><strong>TOP1 / TOP2 / TOP3</strong></div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>Rank</th><th>Defect</th><th>Material(Top)</th><th>CRD(Top)</th><th>Root cause</th><th>Improve action</th></tr></thead>
+        <tbody>
+        {% if top_rows %}
+          {% for r in top_rows %}
+          <tr>
+            <td>{{ r.rank }}</td>
+            <td>{{ r.defect }}</td>
+            <td>{{ r.materials }}</td>
+            <td>{{ r.stations }}</td>
+            <td class="text-muted">（留白）</td>
+            <td class="text-muted">（留白）</td>
+          </tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="6" class="text-center text-muted">暂无数据</td></tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+  <div class="card p-3 shadow-sm mt-3">
+    <div class="mb-2"><strong>TOP CRD</strong></div>
+    <img src="{{ topstations_b64 }}" class="img-fluid" alt="top-stations">
+  </div>
+
+  <div class="card p-3 shadow-sm mt-3">
+    <div class="mb-2"><strong>变更记录（ECN / PCN / MCN）</strong></div>
+    <div class="table-responsive">
+      <table class="table table-sm align-middle">
+        <thead><tr><th>日期</th><th>类型</th><th>内容/备注</th><th>责任人</th></tr></thead>
+        <tbody>
+        {% if changes %}
+          {% for c in changes %}
+            <tr><td>{{ c.date }}</td><td>{{ c.type }}</td><td>{{ c.desc }}</td><td>{{ c.owner }}</td></tr>
+          {% endfor %}
+        {% else %}
+          <tr><td colspan="4" class="text-muted">暂无变更记录</td></tr>
+        {% endif %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>
+</body>
+</html>
